@@ -1,0 +1,14 @@
+[package]
+name = "l402_mock_axum"
+version = "0.1.0"
+edition = "2024"   # OK nếu rustc >= 1.91
+
+[dependencies]
+# ✅ Update to latest major versions
+axum = { version = "0.8", features = ["macros"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+sha2 = "0.10"  # For payment_hash generation in mock
