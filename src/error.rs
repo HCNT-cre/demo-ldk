@@ -2,12 +2,12 @@
 // Error Types
 // ======================================
 
+use crate::models::L402ErrorBody;
 use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
     Json,
 };
-use crate::models::L402ErrorBody;
 
 #[derive(Debug)]
 pub enum ApiError {
@@ -39,4 +39,3 @@ impl IntoResponse for ApiError {
         }
     }
 }
-

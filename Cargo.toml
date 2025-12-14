@@ -1,14 +1,35 @@
 [package]
 name = "l402_mock_axum"
 version = "0.1.0"
-edition = "2024"   # OK nếu rustc >= 1.91
+edition = "2021"
 
 [dependencies]
-# ✅ Update to latest major versions
 axum = { version = "0.8", features = ["macros"] }
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
 thiserror = "2"
-sha2 = "0.10"  # For payment_hash generation in mock
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+dotenvy = "0.15"
+
+# LDK dependencies (optional, enabled with "ldk" feature)
+lightning = { version = "0.0.121", optional = true, features = ["std"] }
+lightning-invoice = { version = "0.31", optional = true }
+lightning-rapid-gossip-sync = { version = "0.0.121", optional = true, features = ["std"] }
+bitcoin = { version = "0.30.2", optional = true, features = ["std"] }
+bitcoin_hashes = { version = "0.12", optional = true }
+bitcoincore-rpc = { version = "0.19", optional = true }
+
+[features]
+default = ["ldk"]
+ldk = [
+    "dep:lightning",
+    "dep:lightning-invoice",
+    "dep:lightning-rapid-gossip-sync",
+    "dep:bitcoin",
+    "dep:bitcoin_hashes",
+    "dep:bitcoincore-rpc",
+]

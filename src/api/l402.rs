@@ -9,10 +9,13 @@
 // - Client retries request with payment proof
 // - Server grants access
 
-use axum::{extract::{Path, Query, State}, Json};
 use crate::error::ApiError;
 use crate::models::{L402ErrorBody, ProtectedResponse};
 use crate::state::AppState;
+use axum::{
+    extract::{Path, Query, State},
+    Json,
+};
 use std::collections::HashMap;
 
 /// GET /protected?payment_hash=<hash>
@@ -25,7 +28,10 @@ pub async fn protected_route(
     State(state): State<AppState>,
     Query(params): Query<HashMap<String, String>>,
 ) -> Result<Json<ProtectedResponse>, ApiError> {
-    let amount_msat = 1000_u64;
+    let amount_msat = std::env::var("L402_PRICE_MSAT")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(1000);
     let description = Some("Protected resource access");
 
     if let Some(payment_hash) = params.get("payment_hash") {
@@ -48,7 +54,7 @@ pub async fn protected_route(
                 payment_hash: payment_hash.clone(),
                 amount_msat: invoice.amount_msat,
                 currency: invoice.currency.clone(),
-                invoice: None, // BOLT11 string would go here in production
+                invoice: invoice.bolt11.clone(),
             };
             return Err(ApiError::PaymentRequired(body));
         }
@@ -69,7 +75,7 @@ pub async fn protected_route(
         payment_hash: invoice.payment_hash.clone(),
         amount_msat: invoice.amount_msat,
         currency: invoice.currency.clone(),
-        invoice: None, // BOLT11 string would go here in production
+        invoice: invoice.bolt11.clone(),
     };
 
     Err(ApiError::PaymentRequired(body))
@@ -77,8 +83,8 @@ pub async fn protected_route(
 
 /// POST /pay-invoice/{payment_hash}
 ///
-/// Mock endpoint to simulate payment received
-/// In production, this would be handled by LDK's PaymentReceived event
+/// Dev helper to mark an invoice as paid without a second Lightning node.
+/// Real deployments should rely on LDK payment events instead.
 pub async fn pay_invoice(
     State(state): State<AppState>,
     Path(payment_hash): Path<String>,
@@ -96,4 +102,3 @@ pub async fn pay_invoice(
         "payment_hash": payment_hash
     })))
 }
-

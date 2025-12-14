@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Bitcoin regtest node
+  bitcoin:
+    image: bitcoin/bitcoin:latest
+    container_name: l402-bitcoin-regtest
+    command:
+      - bitcoind
+      - -regtest
+      - -server
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -rpcuser=bitcoinuser
+      - -rpcpassword=bitcoinpass
+      - -rpcport=18443
+      - -port=18444
+      - -printtoconsole
+      - -txindex
+      - -fallbackfee=0.00001
+    ports:
+      - "18443:18443"  # RPC port
+      - "18444:18444"  # P2P port
+    volumes:
+      - bitcoin-data:/home/bitcoin/.bitcoin
+    networks:
+      - l402-network
+    healthcheck:
+      test: ["CMD-SHELL", "bitcoin-cli -regtest -rpcuser=bitcoinuser -rpcpassword=bitcoinpass getblockchaininfo > /dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  bitcoin-data:
+
+networks:
+  l402-network:
+    driver: bridge

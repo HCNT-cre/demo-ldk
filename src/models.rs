@@ -26,6 +26,7 @@ pub struct Invoice {
     pub amount_msat: u64,     // Amount in millisatoshis
     pub currency: String,
     pub description: Option<String>,
+    pub bolt11: Option<String>, // BOLT11 invoice string (if available)
     pub paid: bool,
     pub created_at: u64, // Unix timestamp
 }
@@ -46,4 +47,3 @@ pub struct L402ErrorBody {
     pub currency: String,
     pub invoice: Option<String>, // BOLT11 invoice string (if available)
 }
-

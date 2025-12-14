@@ -2,10 +2,13 @@
 // User Management Handlers
 // ======================================
 
-use axum::{extract::{Path, State}, Json};
 use crate::error::ApiError;
 use crate::models::{CreateUserRequest, User};
 use crate::state::AppState;
+use axum::{
+    extract::{Path, State},
+    Json,
+};
 use uuid::Uuid;
 
 /// GET / - Hello endpoint
@@ -75,4 +78,3 @@ pub async fn delete_user(
         Err(ApiError::NotFound("User not found"))
     }
 }
-

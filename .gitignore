@@ -1,1 +1,5 @@
 /target
+.env*
+ldk-data/
+node_modules/
+*.log
